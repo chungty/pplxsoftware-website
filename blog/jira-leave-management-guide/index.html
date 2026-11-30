@@ -12,7 +12,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Leave Management in Jira: The Complete Guide | TeamOps Blog</title>
-<meta name="description" content="How to manage leave requests, approval workflows, balance tracking, holiday detection, and team visibility in Jira. Covers manual approaches and purpose-built solutions.">
+<meta name="description" content="How to manage leave requests, approval workflows, balance tracking, and holiday detection in Jira. Manual and app-based approaches compared.">
 <meta name="theme-color" content="#0f172a">
 <link rel="canonical" href="https://pplxsoftware.com/blog/jira-leave-management-guide">
 
@@ -49,7 +49,7 @@
     "name": "PPLX Software"
   },
   "datePublished": "2026-04-04",
-  "dateModified": "2026-04-04",
+  "dateModified": "2026-11-30",
   "mainEntityOfPage": {
     "@type": "WebPage",
     "@id": "https://pplxsoftware.com/blog/jira-leave-management-guide"
@@ -64,34 +64,26 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Can you track PTO in Jira?",
+      "name": "How do you handle half-day leave requests in Jira?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not natively. Jira has no built-in PTO or leave feature, so you either approximate it with a custom issue type and workflow, or you install a Marketplace app that adds leave as a native capability. The manual route works but leaves balance tracking outside Jira, usually in a spreadsheet."
+        "text": "Jira issue types have no half-day concept. With a manual setup, a custom single-select field (Full Day / Morning / Afternoon) on the leave issue works for routing, but the balance subtraction still happens in a spreadsheet — you decide whether a half-day counts as 0.5 or rounds up. A purpose-built leave app handles half-day requests as a first-class concept: the duration calculation accounts for the half-day at the balance level, so the remaining entitlement is correct to the decimal."
       }
     },
     {
       "@type": "Question",
-      "name": "Does Jira have a leave management feature?",
+      "name": "Does Jira send a notification when a leave request is approved?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Jira was built for tracking software development work, not time-off requests, so it has no native concept of a leave request, a balance, or a time-off calendar. Teams add leave management through Jira automation plus a spreadsheet, or through a purpose-built app such as TeamOps."
+        "text": "Not automatically. You need a Jira automation rule that triggers on the status transition from Pending to Approved and routes a notification to the reporter, manager, or a Slack channel. Without that rule, approvals happen silently. The rule is straightforward to build in Jira automation, but it fires once at approval and won't remind the team as the leave date approaches unless you add a second scheduled trigger for that."
       }
     },
     {
       "@type": "Question",
-      "name": "How do you calculate leave balances in Jira?",
+      "name": "Can you enforce a leave carryover limit in Jira?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Jira cannot compute a running balance on its own. You total every approved and pending request for the year, subtract from the annual allocation, and account for carryover, which usually means maintaining a spreadsheet alongside Jira. A dedicated leave app computes the balance automatically from approved requests and your configured policy."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How long does it take to set up leave management in Jira manually?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Building it from Jira primitives (a custom issue type, an approval automation, a dashboard, a balance spreadsheet, and yearly holiday lists) takes roughly 4 to 6 hours upfront plus ongoing maintenance. Installing a purpose-built app such as TeamOps takes about 60 seconds and keeps balances and holidays inside Jira. TeamOps is free for teams up to 10 users."
+        "text": "Not natively. Jira doesn't know what an annual entitlement is, so it can't stop an employee from requesting more days than they have. Enforcement usually happens after the fact: HR reconciles the spreadsheet at year-end. A leave app that sits inside Jira can store the carryover cap as a policy rule and surface a warning before submission — before the manager sees the request, not after."
       }
     }
   ]
@@ -158,7 +150,7 @@
     <div class="article-meta">
       <span>Thomas Chung</span>
       <span>&bull;</span>
-      <span>April 4, 2026</span>
+      <span>April 4, 2026 &bull; Updated November 30, 2026</span>
       <span>&bull;</span>
       <span>8 min read</span>
       <span class="tag">Leave</span>
@@ -225,13 +217,15 @@
 
     <p>This works. It is also roughly 4 to 6 hours of setup, requires ongoing maintenance, and still leaves balance tracking outside Jira. For teams under 15 people, this may be acceptable. For larger teams, the maintenance cost accumulates.</p>
 
-    <h2>Should you use a purpose-built leave app instead?</h2>
+    <h2>Why leave data doesn't belong in a Jira issue</h2>
 
-    <p>The alternative is installing a Marketplace app that adds leave management as a native capability inside Jira. <a href="https://marketplace.atlassian.com/apps/522828381" target="_blank" rel="noopener">TeamOps</a> takes this approach.</p>
+    <p>When teams first build leave management in Jira, they reach for a custom issue type. Issues have due dates, assignees, and statuses — a "Leave Request" issue works for approvals. The mismatch surfaces at balance tracking.</p>
 
-    <p>Leave requests exist in their own data model, separate from your Jira issues. Balances are computed on the fly from approved requests and your configured policy. Holiday calendars are built in. Approval routing follows your org structure. Team availability is visible from within any Jira project.</p>
+    <p>A Jira issue doesn't know it represents three days of time off. JQL can count issues, but it can't sum a duration across date ranges while subtracting public holidays and weekends. So the balance formula lives in a spreadsheet: annual allocation minus approved days, reconciled manually whenever someone asks about their remaining entitlement.</p>
 
-    <p>The tradeoff is straightforward: install and configure an app (about 60 seconds) versus build and maintain a manual system (4 to 6 hours upfront, plus ongoing updates). For a deeper comparison of all the approaches, see <a href="/blog/track-time-off-jira">How to Track Time Off in Jira Without Creating 200 Issues</a>.</p>
+    <p><a href="https://marketplace.atlassian.com/apps/522828381" target="_blank" rel="noopener">TeamOps</a> (PPLX Software) uses a Forge entity — a separate data record inside Jira's data boundary — specifically because leave records need to be computable. Each record stores the leave dates, the leave type, and the computed day count after holiday and weekend subtraction. A balance query becomes a simple aggregation over approved records for the year. No spreadsheet, no manual reconciliation.</p>
+
+    <p>The practical difference: changing an employee's annual allocation mid-year with a custom issue setup means updating every related issue and spreadsheet row. With a data model built for leave, the allocation is a policy rule and the balance recalculates automatically. For a comparison of all the approaches, see <a href="/blog/track-time-off-jira">How to Track Time Off in Jira Without Creating 200 Issues</a>.</p>
 
     <h2>Leave types worth configuring</h2>
 
@@ -246,24 +240,21 @@
       <li><strong>Jury Duty</strong> and <strong>Voting Leave</strong> for legal compliance.</li>
     </ul>
 
-    <p>Setting these up upfront is easier than adding them later when someone asks "how do I request bereavement leave?" and you realize the system only supports vacation.</p>
+    <p>Setting these up upfront is easier than adding them later. In a manual Jira setup, leave types map to values in a custom single-select field on your "Leave Request" issue type. Each value can drive a different automation branch — parental leave could create a parallel HR project ticket alongside the manager approval, while jury duty might skip the manager entirely. The trap: adding a new leave type mid-year means updating the issue type scheme, running a bulk edit on existing requests, and revising every automation rule that branches on that field. Plan the list once.</p>
 
     <h2>Frequently asked questions</h2>
 
-    <h3>Can you track PTO in Jira?</h3>
-    <p>Not natively. Jira has no built-in PTO or leave feature, so you either approximate it with a custom issue type and workflow, or you install a Marketplace app that adds leave as a native capability. The manual route works but leaves balance tracking outside Jira, usually in a spreadsheet.</p>
+    <h3>How do you handle half-day leave requests in Jira?</h3>
+    <p>Jira issue types have no half-day concept. With a manual setup, a custom single-select field (Full Day / Morning / Afternoon) on the leave issue works for routing, but the balance subtraction still happens in a spreadsheet — you decide whether a half-day counts as 0.5 or rounds up. A purpose-built leave app handles half-day requests as a first-class concept: the duration calculation accounts for the half-day at the balance level, so the remaining entitlement is correct to the decimal.</p>
 
-    <h3>Does Jira have a leave management feature?</h3>
-    <p>No. Jira was built for tracking software development work, not time-off requests, so it has no native concept of a leave request, a balance, or a time-off calendar. Teams add leave management through Jira automation plus a spreadsheet, or through a purpose-built app such as TeamOps.</p>
+    <h3>Does Jira send a notification when a leave request is approved?</h3>
+    <p>Not automatically. You need a Jira automation rule that triggers on the status transition from Pending to Approved and routes a notification to the reporter, manager, or a Slack channel. Without that rule, approvals happen silently. The rule is straightforward to build in Jira automation, but it fires once at approval and won't remind the team as the leave date approaches unless you add a second scheduled trigger for that.</p>
 
-    <h3>How do you calculate leave balances in Jira?</h3>
-    <p>Jira cannot compute a running balance on its own. You total every approved and pending request for the year, subtract from the annual allocation, and account for carryover, which usually means maintaining a spreadsheet alongside Jira. A dedicated leave app computes the balance automatically from approved requests and your configured policy.</p>
-
-    <h3>How long does it take to set up leave management in Jira manually?</h3>
-    <p>Building it from Jira primitives (a custom issue type, an approval automation, a dashboard, a balance spreadsheet, and yearly holiday lists) takes roughly 4 to 6 hours upfront plus ongoing maintenance. Installing a purpose-built app such as TeamOps takes about 60 seconds and keeps balances and holidays inside Jira. TeamOps is free for teams up to 10 users.</p>
+    <h3>Can you enforce a leave carryover limit in Jira?</h3>
+    <p>Not natively. Jira doesn't know what an annual entitlement is, so it can't stop an employee from requesting more days than they have. Enforcement usually happens after the fact: HR reconciles the spreadsheet at year-end. A leave app that sits inside Jira can store the carryover cap as a policy rule and surface a warning before submission — before the manager sees the request, not after.</p>
 
     <div class="article-cta">
-      <p>TeamOps handles this inside Jira. <a href="https://marketplace.atlassian.com/apps/522828381">Free for up to 10 users.</a></p>
+      <p>TeamOps handles leave inside Jira &mdash; typical setup in 60 seconds. <a href="https://marketplace.atlassian.com/apps/522828381">Free for teams up to 10 users.</a></p>
     </div>
 
   
