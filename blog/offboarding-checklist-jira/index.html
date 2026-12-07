@@ -31,7 +31,7 @@
 <meta name="twitter:description" content="Department checklist and Jira project setup for employee offboarding — IT, HR, legal, security, and manager tasks with timing that enforces itself.">
 
 <meta name="article:published_time" content="2026-04-06">
-<meta name="article:modified_time" content="2026-11-16">
+<meta name="article:modified_time" content="2026-12-07">
 <meta name="author" content="Thomas Chung">
 <meta name="keywords" content="jira offboarding workflow, offboarding checklist jira, employee offboarding jira, jira offboarding checklist, IT offboarding checklist jira">
 
@@ -172,7 +172,7 @@
       <span>&bull;</span>
       <span>April 6, 2026</span>
       <span>&bull;</span>
-      <span>Updated November 2026</span>
+      <span>Updated December 2026</span>
       <span>&bull;</span>
       <span>9 min read</span>
       <span class="tag">Offboarding</span>
@@ -323,6 +323,8 @@
 
     <p>Use a company-managed project, not Jira Service Management. Service Management adds request types and customer portals suited to support queues; an internal offboarding workflow needs a board with assignees and due dates, not a ticket intake form. Simplify the issue type scheme to two: Epic and Task. Removing Story, Bug, and Sub-task from the scheme prevents classification confusion when HR is confirming an NDA, not reviewing a pull request. In Jira's hierarchy, Tasks are Level 2 children of the Epic — one Task per checklist item, each owned by the assigned department.</p>
 
+    <p>Apply the same simplification to the workflow scheme. The default Scrum workflow that ships with company-managed projects assigns statuses like <strong>Backlog</strong> and <strong>Selected for Development</strong> to every Task type — those statuses carry no meaning for a benefits-termination task, and HR coordinators triaging a "Selected for Development" column stop trusting the board fast. In Project Settings → Workflows → Edit, create a dedicated <strong>HR Offboarding</strong> workflow with three statuses: To Do, In Progress, Done. Add a fourth status — <strong>On Hold</strong> — if you run involuntary terminations: a task blocked on litigation-hold review is not the same as a task that hasn't been started, and the distinction matters when the escalation query (<code>due &lt; -2d AND statusCategory != Done</code>) fires. Assign this workflow to the Task issue type in this project only; if you later build HR-ONBOARD as a separate project, share the same workflow scheme rather than duplicating it.</p>
+
     <p>Create five Components in the project settings — IT, HR, Legal, Security, Manager — each with the default assignee from the timing table. When a Task's Component is set, Jira assigns it to that Component's default assignee automatically. No per-task manual assignment.</p>
 
     <h3>Epic structure per departure</h3>
@@ -342,7 +344,7 @@
 
     <h3>Automation</h3>
 
-    <p>Jira Cloud Automation can spawn the full Task set the moment a new offboarding Epic opens. Rule structure: trigger <em>Issue created</em>, condition <em>Issue type = Epic AND Project = OFFB</em>, then one <em>Create issue</em> action per checklist item with Issue Type = Task, parent set to the triggering Epic, the Component, and a due-date smart-value expression — <code>{{issue.dueDate}}</code> for last-day tasks, <code>{{issue.dueDate.plusDays(3)}}</code> for HR, <code>{{issue.dueDate.plusDays(5)}}</code> for Legal, <code>{{issue.dueDate.minusDays(5)}}</code> for manager KT. One rule, one trigger, 15–20 actions. Without it, whoever opens the Epic creates each Task manually every time someone leaves.</p>
+    <p>Jira Cloud Automation can spawn the full Task set the moment a new offboarding Epic opens. Rule structure: trigger <em>Issue created</em>, condition <em>Issue type = Epic AND Project = OFFB</em>, then one <em>Create issue</em> action per checklist item with Issue Type = Task, parent set to the triggering Epic, the Component, and a due-date smart-value expression — <code>{{issue.dueDate}}</code> for last-day tasks, <code>{{issue.dueDate.plusDays(3)}}</code> for HR, <code>{{issue.dueDate.plusDays(5)}}</code> for Legal, <code>{{issue.dueDate.minusDays(5)}}</code> for manager KT. One rule, one trigger, 15–20 actions. Without it, whoever opens the Epic creates each Task manually every time someone leaves. The 23-task blueprint below covers the five-department core; the <a href="/blog/jira-offboarding-template">Jira Offboarding Template</a> extends it to 26 tasks with separate engineering-access sub-tasks (SSH keys, deploy access, code review ownership) if that level of detail serves your security team.</p>
 
     <p>Add the actions in this order — Legal first, IT last. The litigation-hold task must exist before IT disables the account; creating it last means a fast IT admin can close the account before Legal has even opened the task.</p>
 
