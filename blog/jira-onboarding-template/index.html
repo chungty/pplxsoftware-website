@@ -49,7 +49,7 @@
     "name": "PPLX Software"
   },
   "datePublished": "2026-08-10",
-  "dateModified": "2026-08-10",
+  "dateModified": "2026-12-14",
   "mainEntityOfPage": {
     "@type": "WebPage",
     "@id": "https://pplxsoftware.com/blog/jira-onboarding-template"
@@ -341,16 +341,8 @@
     </ol>
 
     <div class="callout callout-warning">
-      <p><strong>Component default assignees must be set before the rule runs.</strong> Go to Project Settings &rarr; Components. Set the default assignee for IT, HR, Manager, Security, and Engineering. When the Automation rule creates a sub-task with a Component but no explicit Assignee, Jira assigns it to the Component's default. If the default is unset, the task lands unassigned with no notification.</p>
+      <p><strong>Component default assignees must be set before the rule runs.</strong> Go to Project Settings &rarr; Components. Set the default assignee for IT, HR, Manager, Security, and Engineering. Components (not labels) are the right department ownership mechanism here: they carry default assignees; labels do not, so a sub-task labeled "IT" lands unassigned unless you hard-code a specific person in the rule JSON — which breaks when that person changes roles. When the Automation rule creates a sub-task with a Component but no explicit Assignee, Jira uses the Component's default. If the default is unset, the task lands unassigned with no notification.</p>
     </div>
-
-    <h2>Component vs label for department ownership</h2>
-
-    <p>Labels route tasks visually but do not support default assignees. A sub-task labeled "IT" lands unassigned unless someone manually sets the assignee. Components support default assignees at the project level, which means IT tasks route to the IT admin automatically when the rule fires.</p>
-
-    <p>The practical consequence: with labels, every IT sub-task needs its Assignee field filled in manually during task creation &mdash; either in the automation rule (where you must hard-code a specific user, breaking when that person changes) or after the fact (where it frequently gets skipped). Components eliminate that choice. Set the default assignee once per Component, and the routing holds for every future hire without touching the automation rule.</p>
-
-    <p>Use labels as secondary classification if you need them (for example, "engineering-onboarding" as a label on role-specific tasks), but make Components the department ownership mechanism.</p>
 
     <h2>Role-specific field changes</h2>
 
@@ -396,10 +388,10 @@
 
     <dl>
       <dt class="faq-term">Do I need Jira Automation Premium to use this template?</dt>
-      <dd class="faq-def">Not if the onboarding project is self-contained. Jira Automation's multi-action rules run on the Free and Standard plans for team-managed projects. Premium is only required for global rules that create tasks across multiple projects simultaneously. If you want IT tasks in a separate IT project and HR tasks in an HR project, that cross-project action requires Premium. The straightforward alternative: keep all 20 sub-tasks inside one dedicated HR Operations project with Components for department filtering &mdash; single-project rules work on Free.</dd>
+      <dd class="faq-def">Not if the onboarding project is self-contained. Jira Automation's multi-action rules run on the Free and Standard plans for team-managed projects. Premium is only required for global rules that create tasks across multiple projects simultaneously. If you want IT tasks in a separate IT project and HR tasks in an HR project, that cross-project action requires Premium. The straightforward alternative: keep all 20 sub-tasks inside one dedicated HR Operations project with Components for department filtering &mdash; single-project rules work on Free. If even that isn't available, the fallback is a Confluence page with the 20 sub-task definitions and manual creation from that list each time a hire starts.</dd>
 
       <dt class="faq-term">What happens if a hire date changes after the Automation rule has created the sub-tasks?</dt>
-      <dd class="faq-def">Smart Value expressions resolve at the moment the "Create issue" action fires. After that, each sub-task's due date is a fixed calendar date. Changing the parent Epic's start date does not cascade. Fix it with a bulk edit: from the Epic's sub-task list, select all, choose Bulk Change &rarr; Edit Fields &rarr; Due Date and set the corrected phase date per group. For teams that reschedule frequently, a second Automation rule triggered by "Epic start date changed" can bulk-update linked sub-tasks automatically.</dd>
+      <dd class="faq-def">Smart Value expressions like <code>{{issue.startDate.plusDays(30)}}</code> resolve at the moment the "Create issue" action fires. After that, each sub-task's due date is a fixed calendar date. Changing the parent Epic's start date does not cascade. Fix it with a bulk edit: from the Epic's sub-task list, select all, choose Bulk Change &rarr; Edit Fields &rarr; Due Date and set the corrected phase date per group. For teams that reschedule frequently, a second Automation rule triggered by "Epic start date changed" can bulk-update linked sub-tasks automatically.</dd>
     </dl>
 
     <p>Onboarding access granted is offboarding access revoked &mdash; the <a href="/blog/offboarding-checklist-jira">offboarding checklist</a> maps directly onto the Components and task structure set up here.</p>
