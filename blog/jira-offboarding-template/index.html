@@ -57,46 +57,7 @@
 }
 </script>
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "How do I offboard someone in Jira?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Create an offboarding Epic named 'Offboarding - [Name]' with the last day as the start date. Add IT, HR, Legal, Security, and Manager as Jira Components and create sub-tasks for each department. The 26-task template covers a complete offboarding, ordered by department and timing from the last day."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What is the difference between deactivating and deleting a Jira user?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Deactivating prevents login and removes the user from project member lists but preserves all issue history. Every ticket they created or were assigned to keeps their name in the Reporter and Assignee fields. Deleting removes them from all issue history site-wide, replacing their name with anonymous references. Always deactivate; never delete a former employee's account."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does deactivating a Jira user revoke their API tokens?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Personal API tokens are not automatically revoked when a Jira account is deactivated. Active tokens continue to authenticate API requests until they expire or are manually revoked. After deactivating the account, go to Atlassian Admin, select the user, navigate to API tokens, and revoke each token manually."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Should offboarding tasks go in the team's main Jira project or a separate HR project?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Use a dedicated HR or People Ops project, not the team's development backlog. Offboarding tasks span IT, HR, Legal, Security, and the manager's team. A dedicated project lets you use Components for department filtering, keep a clean 3-status workflow (To Do, In Progress, Done), and keep offboarding history separate from sprint work."
-      }
-    }
-  ]
-}
-</script>
+
 
 <link rel="stylesheet" href="/styles.css">
 <style>
@@ -178,17 +139,16 @@
     </div>
 
     <div class="callout">
-      <p><strong>TL;DR:</strong> 26 offboarding tasks across IT, HR, Legal, Security, and the manager's team, ordered by timing from the last day. Two hard rules before everything else: issue the litigation hold before deactivating the account, and export the Jira Audit Log before deleting it. Everything else is timing and assignment.</p>
+      <p><strong>TL;DR:</strong> Deactivate the Jira account, never delete it. Issue the litigation hold before deactivating, and export the Jira Audit Log before deactivating too. The rest is timing and assignment.</p>
     </div>
 
-    <p>A Jira offboarding template is the full list of tasks that IT, HR, Legal, Security, and the manager's team need to complete when someone leaves &mdash; organized by department, timed from the last day, and tracked inside Jira. This guide gives you those 26 tasks with Jira-specific notes, plus the sequencing rules that determine whether the offboarding closes cleanly or leaves access gaps.</p>
+    <p>A Jira offboarding template is the full list of tasks IT, HR, Legal, Security, and the manager's team complete when someone leaves, organized by department and timed from the last day. We're PPLX Software, makers of the TeamOps app for Jira.</p>
 
-    <p>The template assumes one offboarding Epic per employee with IT, HR, Legal, Security, and Manager as Jira Components. That structure lets each department filter to their own tasks without scrolling through the full list.</p>
+    
 
     <h2>The complete Jira offboarding template</h2>
 
-    <p>26 tasks organized by department and timing from the last day.</p>
-
+    
     <table class="checklist-table">
       <thead>
         <tr>
@@ -212,7 +172,7 @@
           <td><span class="phase-badge phase-pre">Week before</span></td>
           <td><span class="dept-badge">IT</span></td>
           <td><strong>Audit Jira Automation rules owned by this user</strong></td>
-          <td>Automation rules owned by the departing employee continue to run after account deactivation. HTTP request actions using their stored credentials fail silently &mdash; no error appears in the Automation log visible to other admins. Go to Automation &rarr; filter by Owner: [User] &rarr; reassign each rule before the last day.</td>
+          <td>A rule stops running when its <em>actor</em> is deactivated, and the failure is easy to miss. Only the rule owner gets the failure email, and a deactivated owner means nobody sees it. Go to Automation, filter by Owner and check each rule's actor. Set the actor to the Automation for Jira account or a service account, and transfer ownership before the last day.</td>
         </tr>
         <tr>
           <td>3</td>
@@ -226,7 +186,7 @@
           <td><span class="phase-badge phase-pre">Week before</span></td>
           <td><span class="dept-badge">HR</span></td>
           <td><strong>Export PTO and leave balance</strong></td>
-          <td>Export the balance before deactivating the account. Some leave-tracking tools lose history when the user is removed from the IdP. Record the final balance in the offboarding Epic before triggering account deactivation.</td>
+          <td>Export the balance while the user still exists in your directory. Record the final balance in the offboarding Epic before triggering account deactivation.</td>
         </tr>
         <tr>
           <td>5</td>
@@ -240,7 +200,7 @@
           <td><span class="phase-badge phase-pre">Week before</span></td>
           <td><span class="dept-badge">Manager</span></td>
           <td><strong>Bulk reassign open Jira issues</strong></td>
-          <td>Use Jira's bulk edit: Board or Backlog &rarr; select issues &rarr; Bulk Change &rarr; Edit Fields &rarr; Assignee. Do this before the last day while the employee can still clarify context on open work. Issues assigned to a deactivated user remain in Jira but are excluded from most default sprint board filters.</td>
+          <td>Use Jira's bulk edit: Issue search (filter by assignee) &rarr; select issues &rarr; Bulk change &rarr; Edit Fields &rarr; Assignee. Do this before the last day while the employee can still clarify context on open work. Issues assigned to a deactivated user stay assigned to them until someone reassigns them.</td>
         </tr>
         <tr>
           <td>7</td>
@@ -254,14 +214,14 @@
           <td><span class="phase-badge phase-last">Last day</span></td>
           <td><span class="dept-badge">Security</span></td>
           <td><strong>Remove from Jira Admin group before deactivating</strong></td>
-          <td>Jira users with Site Admin access retain that access even after account deactivation until explicitly removed from the admin group. Go to Atlassian Admin &rarr; Groups &rarr; site-admins &rarr; remove the user. Complete this before triggering deactivation.</td>
+          <td>Remove admin rights first so the change is logged in the audit trail and the account has no admin access if it is ever reactivated. Go to Atlassian Admin &rarr; Groups &rarr; site-admins &rarr; remove the user. Complete this before triggering deactivation.</td>
         </tr>
         <tr>
           <td>9</td>
           <td><span class="phase-badge phase-last">Last day</span></td>
           <td><span class="dept-badge">Security</span></td>
           <td><strong>Export Jira Audit Log for this user</strong></td>
-          <td>Go to Jira Admin &rarr; System &rarr; Audit log. Filter by the user and export the last 90 days. Look for bulk issue exports, permission changes, and project configuration edits. Export before deactivation &mdash; some audit records are attached to the user object and may not be accessible after the account is removed.</td>
+          <td>Go to Jira Admin &rarr; System &rarr; Audit log. Filter by the user and export the last 90 days. Look for permission changes and project configuration edits. Audit log retention depends on your plan, so export before deactivation rather than after.</td>
         </tr>
         <tr>
           <td>10</td>
@@ -275,14 +235,14 @@
           <td><span class="phase-badge phase-last">Last day</span></td>
           <td><span class="dept-badge">IT</span></td>
           <td><strong>Deactivate Jira account (do not delete)</strong></td>
-          <td>Deactivating preserves all issue attribution and audit history. Deleting removes the user from every Reporter and Assignee field site-wide &mdash; the board shows anonymous attributions for all work that person did. Deactivate only. Go to Atlassian Admin &rarr; Users &rarr; [User] &rarr; Deactivate.</td>
+          <td>Deactivating preserves all issue attribution and audit history. Deleting a managed account removes the person's profile, and their name on old issues shows as a generic "Former user" instead. Deactivate only. Go to Atlassian Admin &rarr; Users &rarr; [User] &rarr; Deactivate.</td>
         </tr>
         <tr>
           <td>12</td>
           <td><span class="phase-badge phase-last">Last day</span></td>
           <td><span class="dept-badge">IT</span></td>
           <td><strong>Revoke Jira personal API tokens</strong></td>
-          <td>Jira does not auto-revoke personal API tokens when an account is deactivated. Active tokens continue to authenticate API requests until they expire or are manually revoked. Go to Atlassian Admin &rarr; Users &rarr; [User] &rarr; API tokens &rarr; revoke all.</td>
+          <td>Deactivation blocks the account's tokens (calls return 401), but they stay listed and come back to life if anyone reactivates the account. Check Atlassian Admin &rarr; Security &rarr; User API tokens (admin-side revocation requires Atlassian Guard) so the audit trail shows none left active. Revoke any token that was shared into scripts or CI before the last day, and replace it with a service-account token. See <a href="https://support.atlassian.com/jira/kb/atlassian-api-token-key-status-of-api-tokens-keys-when-a-user-who-generated-the-token-key-has-left-the-organization/">Atlassian's note on token status after a user leaves</a>.</td>
         </tr>
         <tr>
           <td>13</td>
@@ -310,7 +270,7 @@
           <td><span class="phase-badge phase-last">Last day</span></td>
           <td><span class="dept-badge">Legal</span></td>
           <td><strong>Confirm NDA and confidentiality obligations</strong></td>
-          <td>Send the employee a written reminder of active NDAs and confidentiality obligations on or before the last day. The Jira task completion timestamp serves as documentation that the reminder was delivered and acknowledged.</td>
+          <td>Send the employee a written reminder of active NDAs and confidentiality obligations on or before the last day. Attach the sent email or the signed acknowledgment to the Jira task.</td>
         </tr>
         <tr>
           <td>17</td>
@@ -324,14 +284,14 @@
           <td><span class="phase-badge phase-last">Last day</span></td>
           <td><span class="dept-badge">HR</span></td>
           <td><strong>Issue separation letter and collect signed paperwork</strong></td>
-          <td>If severance is involved, confirm the release agreement is signed before the last day. Track document status in the Jira task using a label or status sequence: Drafted &rarr; Sent &rarr; Signed &rarr; Filed.</td>
+          <td>If severance is involved, confirm release timing with counsel: for employees 40 and over, OWBPA gives 21 days (45 for group exits) to consider the release and 7 to revoke, so signing often falls after the last day. Track document status in the Jira task using a label or status sequence: Drafted &rarr; Sent &rarr; Signed &rarr; Filed.</td>
         </tr>
         <tr>
           <td>19</td>
           <td><span class="phase-badge phase-last">Last day</span></td>
           <td><span class="dept-badge">Manager</span></td>
           <td><strong>Transfer Confluence space ownership</strong></td>
-          <td>If the employee owned a Confluence space, the space becomes unmanaged when the account is deactivated. Go to Space Settings &rarr; Overview &rarr; Edit &rarr; Owner and transfer ownership before deactivating the account.</td>
+          <td>If the employee owned a Confluence space, assign another space admin before deactivating the account so someone is accountable for its permissions. Go to Space settings &rarr; Space permissions.</td>
         </tr>
         <tr>
           <td>20</td>
@@ -345,14 +305,14 @@
           <td><span class="phase-badge phase-5d">+5 days</span></td>
           <td><span class="dept-badge">HR</span></td>
           <td><strong>Send COBRA notification</strong></td>
-          <td>Employers have 30 days to notify their group health plan administrator, who then has 14 days to send COBRA election paperwork to the employee. The 30-day clock starts on the last day of coverage. Set a Jira due date to the termination date + 29 days to avoid missing this deadline.</td>
+          <td>Employers have 30 days to notify their group health plan administrator, who then has 14 days to send COBRA election paperwork to the employee. The clock runs from the qualifying event or loss of coverage, so confirm which date your plan uses. Set a Jira due date to the termination date + 29 days to avoid missing this deadline.</td>
         </tr>
         <tr>
           <td>22</td>
           <td><span class="phase-badge phase-5d">+5 days</span></td>
           <td><span class="dept-badge">HR</span></td>
           <td><strong>Process final payroll</strong></td>
-          <td>Final pay deadlines vary by state. California requires same-day payment for involuntary terminations; most other states allow the next regular pay cycle. Log the applicable state deadline in the Jira task with a due date that matches the law, not the next default payroll run.</td>
+          <td>Final pay deadlines vary by state. California requires same-day payment for involuntary terminations; most other states allow the next regular pay cycle. Log the applicable state deadline in the Jira task with a due date that matches the law, not the next default payroll run. For a California involuntary termination the deadline is the last day itself, so move this task from +5 days to the last day.</td>
         </tr>
         <tr>
           <td>23</td>
@@ -373,7 +333,7 @@
           <td><span class="phase-badge phase-14d">+14 days</span></td>
           <td><span class="dept-badge">Legal</span></td>
           <td><strong>Apply data retention policy to employee files</strong></td>
-          <td>Email archives, Confluence pages, and Jira history fall under your data retention schedule. Configure the retention policy before deleting the Atlassian account &mdash; deleting the account also removes Jira issue history attributed to that user.</td>
+          <td>Email archives, Confluence pages, and Jira history fall under your data retention schedule. Configure the retention policy first. Keep the account deactivated; delete it only if policy or privacy law (for example a GDPR erasure request) requires it, and accept the "Former user" attribution loss.</td>
         </tr>
         <tr>
           <td>26</td>
@@ -385,42 +345,14 @@
       </tbody>
     </table>
 
-    <h2>Sequencing: two tasks that must come before deactivation</h2>
+    <h2>Running it in Jira</h2>
 
-    <p>Most offboarding tasks can run in parallel. IT can collect hardware on the last day while HR prepares the separation letter. Two tasks have a hard ordering constraint:</p>
+    <p>Jira has no offboarding mode, so you build the structure yourself. Create one Epic per departure, add IT, HR, Legal, Security, and Manager as Components, and give every sub-task a due date offset from the last day: IT on the last day, HR at +5 days, Legal at +14. A Jira Automation rule triggered when an "Employment Status" field changes to Terminated can create the Epic and sub-tasks for you.</p>
 
-    <p><strong>1. Litigation hold before account deactivation.</strong> If there is any active litigation or a reasonable expectation of it involving the departing employee, legal must issue a hold notice before IT deactivates the account. Deactivation can trigger email purges, auto-archive workflows, and cloud storage sync deletions. Once the data is gone, a hold notice cannot recover it. Legal clears task 1 in the table; IT runs task 10 after.</p>
-
-    <p><strong>2. Jira Audit Log export before account removal.</strong> The audit log filtered by user is accessible while the account exists. Some audit records are tied to the user object and may not survive account deletion. Export the log on the last day, before any deactivation step. This is task 9 in the table, ordered above the deactivation tasks for this reason.</p>
-
-    <h2>Three ways to run this template in Jira</h2>
-
-    <p>Jira does not have a native offboarding mode. These are the three practical approaches, ordered from lowest setup cost to highest automation:</p>
-
-    <ol>
-      <li><strong>Jira Automation rule</strong> &mdash; Create a rule triggered by a custom field change (for example, "Employment Status" set to "Terminated") that automatically creates the offboarding Epic and sub-tasks. Requires Jira Admin access and Automation Premium tier. The rule needs maintenance as task lists evolve, but it removes manual Epic creation for each departure.</li>
-      <li><strong>Confluence template + manual Jira tasks</strong> &mdash; Write the 26 tasks as a Confluence page template. For each offboarding, duplicate the page and create Jira sub-tasks from it manually. More effort per departure, but no automation configuration required.</li>
-      <li><strong>TeamOps</strong> &mdash; Creates the per-employee offboarding Epic, the IT/HR/Legal/Security Component split, and the 26 tasks with due dates calculated from the last day &mdash; IT tasks default to "last day," HR tasks to "+5 days," legal tasks to "+14 days." <a href="https://marketplace.atlassian.com/apps/522828381">Free for up to 10 users.</a></li>
-    </ol>
-
-    <h2>Frequently asked questions</h2>
-
-    <dl>
-      <dt class="faq-term">How do I offboard someone in Jira?</dt>
-      <dd class="faq-def">Create an offboarding Epic named "Offboarding &ndash; [Name]" with the last day as the start date. Add IT, HR, Legal, Security, and Manager as Jira Components. Create sub-tasks for each department. The 26-task template above covers a complete offboarding with Jira-specific notes for each task.</dd>
-
-      <dt class="faq-term">What is the difference between deactivating and deleting a Jira user?</dt>
-      <dd class="faq-def">Deactivating prevents login and removes the user from project member lists but preserves all issue history. Every ticket they created or were assigned to keeps their name. Deleting removes them from all issue history site-wide, replacing their name with anonymous references. Always deactivate; never delete a former employee's account.</dd>
-
-      <dt class="faq-term">Does deactivating a Jira user revoke their API tokens?</dt>
-      <dd class="faq-def">No. Personal API tokens are not automatically revoked on account deactivation. Active tokens continue to authenticate API requests until they expire or are manually revoked. After deactivating the account, go to Atlassian Admin &rarr; Users &rarr; [User] &rarr; API tokens and revoke each token.</dd>
-
-      <dt class="faq-term">Should offboarding tasks go in the team's main Jira project or a separate HR project?</dt>
-      <dd class="faq-def">A dedicated HR or People Ops project keeps offboarding history separate from sprint work. Offboarding tasks span IT, HR, Legal, and Security &mdash; they do not belong in a single team's backlog. A dedicated project lets you use Components for department filtering and a clean 3-status workflow: To Do, In Progress, Done.</dd>
-    </dl>
+    <p>If you've just built department-assigned tasks with due dates counted from the last day, TeamOps' pre-built offboarding templates work the same way: each task has a department and a due date relative to the employee's last day, and entering the last day fills in the dates.</p>
 
     <div class="article-cta">
-      <p>TeamOps runs this inside Jira. <a href="https://marketplace.atlassian.com/apps/522828381">Free for up to 10 users.</a></p>
+      <p>Skip the manual date math: <a href="https://marketplace.atlassian.com/apps/522828381">TeamOps is free for up to 10 users.</a></p>
     </div>
 
     <div class="callout related-guides">
